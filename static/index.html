@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Urban Air Quality Assistant - Evidence-based personalized winter smog defense and direct impact estimator for families.">
+  <title>Urban Air Quality Assistant — Winter Smog Defense</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+  <link rel="stylesheet" href="/static/styles.css?v=1.1.0">
+</head>
+<body>
+  <!-- WCAG 2.1 AA Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="header-inner container">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">&#9729;</span>
+        <div class="brand-text">
+          <h1>Urban Air Quality Assistant</h1>
+          <p class="tagline">Personalized winter smog routines, indoor hacks, and quantified impact</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- User Profile Configuration Form Section -->
+    <section class="card form-section" aria-labelledby="form-heading">
+      <h2 id="form-heading">Your Household &amp; Living Situation</h2>
+      <p class="section-desc">Provide your city and home details to calculate your live air quality, transparent exposure reduction, and custom smog action plan.</p>
+
+      <form id="profile-form" novalidate>
+        <!-- Location & Manual Fallback -->
+        <fieldset class="form-fieldset">
+          <legend class="legend-heading">1. Location &amp; Monitoring</legend>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="city-input" class="form-label">City or Area Name:</label>
+              <input 
+                type="text" 
+                id="city-input" 
+                name="city" 
+                class="form-control" 
+                value="Delhi" 
+                required 
+                minlength="2" 
+                maxlength="64"
+                aria-describedby="city-hint city-error"
+              >
+              <span id="city-hint" class="hint-text">e.g., Delhi, Lahore, Salt Lake City, Beijing</span>
+              <span id="city-error" class="error-msg" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="manual-aqi-input" class="form-label">Manual AQI (Optional Fallback):</label>
+              <input 
+                type="number" 
+                id="manual-aqi-input" 
+                name="manual_aqi" 
+                class="form-control" 
+                min="0" 
+                max="1000"
+                placeholder="Auto-detected via Open-Meteo"
+                aria-describedby="aqi-hint"
+              >
+              <span id="aqi-hint" class="hint-text">Leave blank to use live Open-Meteo data</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Household Demographics -->
+        <fieldset class="form-fieldset">
+          <legend class="legend-heading">2. Vulnerable Household Members</legend>
+          <p class="fieldset-desc">Select any sensitive groups living in your home:</p>
+          <div class="checkbox-grid">
+            <label class="checkbox-label" for="chk-children">
+              <input type="checkbox" id="chk-children" name="has_children">
+              <span>Children (Ages 3&ndash;12)</span>
+            </label>
+            <label class="checkbox-label" for="chk-infants">
+              <input type="checkbox" id="chk-infants" name="has_infants">
+              <span>Infants (Under 2 years &mdash; no adult N95)</span>
+            </label>
+            <label class="checkbox-label" for="chk-elderly">
+              <input type="checkbox" id="chk-elderly" name="has_elderly">
+              <span>Seniors (Ages 65+)</span>
+            </label>
+            <label class="checkbox-label" for="chk-asthma">
+              <input type="checkbox" id="chk-asthma" name="has_asthma_respiratory">
+              <span>Asthma / Respiratory Conditions</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Commute Mode & Distance -->
+        <fieldset class="form-fieldset">
+          <legend class="legend-heading">3. Daily Commute &amp; Protection</legend>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="commute-mode-select" class="form-label">Primary Commute Mode:</label>
+              <select id="commute-mode-select" name="commute_mode" class="form-control">
+                <option value="car_petrol" selected>Petrol Car</option>
+                <option value="car_diesel">Diesel Car</option>
+                <option value="motorbike">Motorbike / Scooter</option>
+                <option value="bus">Public Bus</option>
+                <option value="metro">Metro / Electric Rail</option>
+                <option value="bicycle">Bicycle</option>
+                <option value="walking">Walking</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="commute-distance-input" class="form-label">One-Way Commute Distance (km):</label>
+              <input 
+                type="number" 
+                id="commute-distance-input" 
+                name="commute_distance" 
+                class="form-control" 
+                value="10.0" 
+                min="0.5" 
+                max="200" 
+                step="0.5"
+                required
+                aria-describedby="distance-hint"
+              >
+              <span id="distance-hint" class="hint-text">Used to estimate daily transport emissions</span>
+            </div>
+
+            <div class="form-group">
+              <label for="mask-type-select" class="form-label">Outdoor Mask Currently Used:</label>
+              <select id="mask-type-select" name="mask_type" class="form-control">
+                <option value="n95_ffp2" selected>N95 / FFP2 Respirator (~90% filtration)</option>
+                <option value="surgical">Surgical Mask (&lt;20% filtration)</option>
+                <option value="cloth">Cloth Mask (&lt;10% filtration)</option>
+                <option value="none">No Mask</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Home Environment & Fuel -->
+        <fieldset class="form-fieldset">
+          <legend class="legend-heading">4. Living Space &amp; Clean Energy</legend>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="home-type-select" class="form-label">Home Building Type:</label>
+              <select id="home-type-select" name="home_type" class="form-control">
+                <option value="apartment" selected>Apartment</option>
+                <option value="independent_house">Independent House</option>
+                <option value="drafty_unsealed">Drafty / Older Building</option>
+                <option value="weatherized_tight">Weatherized / Tightly Sealed</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="room-area-input" class="form-label">Primary Room Area (sq ft):</label>
+              <input 
+                type="number" 
+                id="room-area-input" 
+                name="room_area" 
+                class="form-control" 
+                value="250" 
+                min="50" 
+                max="5000"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="cooking-fuel-select" class="form-label">Primary Cooking / Heating Fuel:</label>
+              <select id="cooking-fuel-select" name="cooking_fuel" class="form-control">
+                <option value="lpg" selected>LPG Gas</option>
+                <option value="electric_induction">Electric / Induction (Zero smoke)</option>
+                <option value="biomass_wood">Biomass / Firewood</option>
+                <option value="coal_charcoal">Coal / Charcoal</option>
+                <option value="kerosene">Kerosene</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="budget-level-select" class="form-label">Intervention Budget Level:</label>
+              <select id="budget-level-select" name="budget_level" class="form-control">
+                <option value="zero_cost">Zero-Cost (Behavioral &amp; timing only)</option>
+                <option value="low" selected>Low Budget (DIY filters &amp; weather tape)</option>
+                <option value="moderate">Moderate (Commercial HEPA units)</option>
+                <option value="premium">Premium (Whole-home HVAC filtration)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="checkbox-grid">
+            <label class="checkbox-label" for="chk-hepa">
+              <input type="checkbox" id="chk-hepa" name="has_hepa">
+              <span>Have a True HEPA Purifier in Primary Room</span>
+            </label>
+            <label class="checkbox-label" for="chk-weatherized">
+              <input type="checkbox" id="chk-weatherized" name="is_weatherized">
+              <span>Windows &amp; Exterior Doors Weather-Stripped</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary btn-large">
+          Get My Personalized Plan &rarr;
+        </button>
+      </form>
+    </section>
+
+    <!-- Polite Live Region for Status & Progress Announcements -->
+    <div id="status-live" class="live-status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Error Display Alert -->
+    <div id="error-container" class="card error-card hidden" role="alert">
+      <h3 id="error-title">Unable to Generate Plan</h3>
+      <p id="error-desc">Please review your input fields or try again in a moment.</p>
+    </div>
+
+    <!-- Plan Results Container -->
+    <div id="results-container" class="results-container hidden" aria-live="polite">
+      <!-- Standard Plan Fallback Notice -->
+      <div id="ai-notice" class="ai-notice hidden" role="status">
+        <span class="notice-icon" aria-hidden="true">&#9432;</span>
+        <span class="notice-text">Live AI is busy right now, so this is a standard plan based on your inputs.</span>
+      </div>
+
+      <!-- Live AQI Status Card -->
+      <section class="card aqi-card" aria-labelledby="aqi-card-title">
+        <h2 id="aqi-card-title">Current Air Quality Status</h2>
+        <div class="aqi-display">
+          <div class="aqi-main">
+            <div class="aqi-number-block">
+              <span id="aqi-val" class="aqi-value">--</span>
+              <span class="aqi-scale">US AQI</span>
+            </div>
+            <div class="aqi-badge" id="aqi-category-badge">
+              <span id="aqi-icon" class="category-icon" aria-hidden="true">&#9888;</span>
+              <span id="aqi-category-text" class="category-text">Analyzing...</span>
+            </div>
+          </div>
+
+          <div class="aqi-meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">Location:</span>
+              <span id="aqi-location" class="meta-value">--</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Data Source:</span>
+              <span id="aqi-source" class="meta-value">Open-Meteo</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Primary Driver:</span>
+              <span id="aqi-driver" class="meta-value">PM2.5</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">PM2.5 Concentration:</span>
+              <span id="aqi-pm25" class="meta-value">-- &micro;g/m&sup3;</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">PM10 Coarse Dust:</span>
+              <span id="aqi-pm10" class="meta-value">-- &micro;g/m&sup3;</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Impact of Your Choices (Transparent Deterministic Estimates) -->
+      <section class="card impact-section" aria-labelledby="impact-heading">
+        <h2 id="impact-heading">Impact of Your Choices</h2>
+        <p class="section-desc">Transparent calculations showing the direct exposure reduction and carbon savings from your selected actions. All values are explicitly derived estimates.</p>
+        <div id="impact-grid" class="impact-grid">
+          <!-- Populated safely via textContent in app.js -->
+        </div>
+      </section>
+
+      <!-- Section: Daily Routines -->
+      <section class="card" aria-labelledby="routines-heading">
+        <h2 id="routines-heading">Low-Emission Daily Routines</h2>
+        <p class="section-desc">Optimized daily schedule to avoid winter morning thermal inversion peaks and school transit traps.</p>
+        <div id="routines-list" class="plan-list">
+          <!-- Populated safely via textContent in app.js -->
+        </div>
+      </section>
+
+      <!-- Section: Indoor Air Hacks -->
+      <section class="card" aria-labelledby="indoor-heading">
+        <h2 id="indoor-heading">Indoor Air Quality Hacks</h2>
+        <p class="section-desc">Practical, physics-grounded steps to reduce particulate infiltration and maintain safe indoor breathing air.</p>
+        <div id="indoor-list" class="plan-list">
+          <!-- Populated safely via textContent in app.js -->
+        </div>
+      </section>
+
+      <!-- Section: Sustainable Alternatives -->
+      <section class="card" aria-labelledby="alternatives-heading">
+        <h2 id="alternatives-heading">Sustainable Alternatives</h2>
+        <p class="section-desc">Long-term household and commute shifts that prevent emissions from accumulating in the urban boundary layer.</p>
+        <div id="alternatives-list" class="plan-list">
+          <!-- Populated safely via textContent in app.js -->
+        </div>
+      </section>
+
+      <!-- Medical Disclaimer Notice -->
+      <aside class="card disclaimer-card" aria-label="Medical Disclaimer">
+        <h3>Medical Disclaimer</h3>
+        <p id="plan-disclaimer">
+          Guidance only; not medical advice. Recommendations are designed for environmental risk reduction. In case of acute respiratory distress, asthma attacks, or chest discomfort, seek immediate emergency medical care.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 Urban Air Quality Assistant &bull; Built with FastAPI &amp; Accessible Vanilla JS</p>
+      <p class="footer-sub">Adheres to WCAG 2.1 AA Accessibility Standards &bull; Free Open-Meteo Air Quality Data</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js?v=1.1.0" defer></script>
+</body>
+</html>
